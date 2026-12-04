@@ -1,0 +1,120 @@
+iata,icao,name,tz,lat,lon
+VCP,SBKP,Campinas Viracopos,America/Sao_Paulo,-23.007404,-47.134502
+GRU,SBGR,Sao Paulo Guarulhos,America/Sao_Paulo,-23.431274,-46.469954
+CGH,SBSP,Sao Paulo Congonhas,America/Sao_Paulo,-23.627657,-46.654601
+SDU,SBRJ,Rio de Janeiro Santos Dumont,America/Sao_Paulo,-22.910397,-43.16282
+GIG,SBGL,Rio de Janeiro Galeao,America/Sao_Paulo,-22.809999,-43.250557
+CNF,SBCF,Belo Horizonte Confins,America/Sao_Paulo,-19.63571,-43.966928
+PLU,SBBH,Belo Horizonte Pampulha,America/Sao_Paulo,-19.85074,-43.950316
+BSB,SBBR,Brasilia,America/Sao_Paulo,-15.869167,-47.920834
+CWB,SBCT,Curitiba,America/Sao_Paulo,-25.5285,-49.1758
+POA,SBPA,Porto Alegre,America/Sao_Paulo,-29.993984,-51.167482
+FLN,SBFL,Florianopolis,America/Sao_Paulo,-27.670279,-48.552502
+NVT,SBNF,Navegantes,America/Sao_Paulo,-26.879431,-48.650979
+JOI,SBJV,Joinville,America/Sao_Paulo,-26.224501,-48.797401
+SSA,SBSV,Salvador,America/Bahia,-12.908611,-38.322498
+REC,SBRF,Recife,America/Recife,-8.12747,-34.922961
+FOR,SBFZ,Fortaleza,America/Fortaleza,-3.775833,-38.532222
+NAT,SBSG,Natal Sao Goncalo do Amarante,America/Fortaleza,-5.769822,-35.36661
+MCZ,SBMO,Maceio,America/Maceio,-9.512559,-35.791839
+AJU,SBAR,Aracaju,America/Maceio,-10.98394,-37.072873
+JPA,SBJP,Joao Pessoa,America/Fortaleza,-7.148691,-34.950554
+THE,SBTE,Teresina,America/Fortaleza,-5.06025,-42.823712
+SLZ,SBSL,Sao Luis,America/Fortaleza,-2.586386,-44.235008
+BEL,SBBE,Belem,America/Belem,-1.379279,-48.476207
+MCP,SBMQ,Macapa,America/Belem,0.050664,-51.072201
+MAB,SBMA,Maraba,America/Belem,-5.36859,-49.138
+CKS,SBCJ,Carajas,America/Belem,-6.117841,-50.003372
+STM,SBSN,Santarem,America/Santarem,-2.422423,-54.79306
+ATM,SBHT,Altamira,America/Santarem,-3.253144,-52.253938
+ITB,SBIH,Itaituba,America/Santarem,-4.242131,-56.000651
+IMP,SBIZ,Imperatriz,America/Fortaleza,-5.53129,-47.459999
+PHB,SBPB,Parnaiba,America/Fortaleza,-2.89375,-41.731998
+JJD,SBJE,Jericoacoara,America/Fortaleza,-2.906425,-40.357338
+JDO,SBJU,Juazeiro do Norte,America/Fortaleza,-7.21932,-39.269096
+PNZ,SBPL,Petrolina,America/Recife,-9.362422,-40.569098
+FEN,SBFN,Fernando de Noronha,America/Noronha,-3.854534,-32.423017
+IOS,SBIL,Ilheus,America/Bahia,-14.815929,-39.033458
+BPS,SBPS,Porto Seguro,America/Bahia,-16.438426,-39.080584
+VDC,SBVC,Vitoria da Conquista,America/Bahia,-14.907778,-40.914722
+LEC,SBLE,Lencois,America/Bahia,-12.4823,-41.277
+BRA,SNBR,Barreiras,America/Bahia,-12.0789,-45.008999
+TXF,SNTF,Teixeira de Freitas,America/Bahia,-17.524392,-39.668499
+MAO,SBEG,Manaus,America/Manaus,-3.03861,-60.049702
+TFF,SBTF,Tefe,America/Manaus,-3.38294,-64.724098
+PIN,SWPI,Parintins,America/Manaus,-2.673521,-56.777625
+BVB,SBBV,Boa Vista,America/Boa_Vista,2.84615,-60.690648
+PVH,SBPV,Porto Velho,America/Porto_Velho,-8.708491,-63.902338
+JPR,SBJI,Ji-Parana,America/Porto_Velho,-10.870743,-61.846675
+OAL,SSKW,Cacoal,America/Porto_Velho,-11.496,-61.4508
+RBR,SBRB,Rio Branco,America/Rio_Branco,-9.869031,-67.893984
+CZS,SBCZ,Cruzeiro do Sul,America/Rio_Branco,-7.59991,-72.769501
+CGB,SBCY,Cuiaba,America/Cuiaba,-15.6529,-56.116699
+OPS,SBSI,Sinop,America/Cuiaba,-11.885001,-55.586109
+ROO,SBRD,Rondonopolis,America/Cuiaba,-16.584292,-54.724803
+AFL,SBAT,Alta Floresta,America/Cuiaba,-9.866389,-56.106298
+CGR,SBCG,Campo Grande,America/Campo_Grande,-20.469998,-54.673988
+CMG,SBCR,Corumba,America/Campo_Grande,-19.01193,-57.672772
+DOU,SBDO,Dourados,America/Campo_Grande,-22.2019,-54.926601
+BYO,SBDB,Bonito,America/Campo_Grande,-21.2473,-56.452399
+PMW,SBPJ,Palmas,America/Araguaina,-10.2915,-48.356998
+GYN,SBGO,Goiania,America/Sao_Paulo,-16.632,-49.220699
+VIX,SBVT,Vitoria,America/Sao_Paulo,-20.258,-40.285
+IGU,SBFI,Foz do Iguacu,America/Sao_Paulo,-25.594167,-54.489444
+LDB,SBLO,Londrina,America/Sao_Paulo,-23.334375,-51.128365
+MGF,SBMG,Maringa,America/Sao_Paulo,-23.47606,-52.016187
+CAC,SBCA,Cascavel,America/Sao_Paulo,-25.000323,-53.501208
+TOW,SBTD,Toledo,America/Sao_Paulo,-24.6863,-53.697498
+GPB,SBGU,Guarapuava,America/Sao_Paulo,-25.388327,-51.52349
+CXJ,SBCX,Caxias do Sul,America/Sao_Paulo,-29.197183,-51.187647
+PFB,SBPF,Passo Fundo,America/Sao_Paulo,-28.243976,-52.32777
+RIA,SBSM,Santa Maria,America/Sao_Paulo,-29.711399,-53.688202
+PET,SBPK,Pelotas,America/Sao_Paulo,-31.717189,-52.327796
+URG,SBUG,Uruguaiana,America/Sao_Paulo,-29.7822,-57.0382
+XAP,SBCH,Chapeco,America/Sao_Paulo,-27.134199,-52.656601
+CCM,SBCM,Criciuma,America/Sao_Paulo,-28.725743,-49.424475
+JJG,SBJA,Jaguaruna,America/Sao_Paulo,-28.6753,-49.0596
+LAJ,SBLJ,Lages,America/Sao_Paulo,-27.782101,-50.281502
+RAO,SBRP,Ribeirao Preto,America/Sao_Paulo,-21.134314,-47.774053
+SJP,SBSR,Sao Jose do Rio Preto,America/Sao_Paulo,-20.817113,-49.406963
+PPB,SBDN,Presidente Prudente,America/Sao_Paulo,-22.1751,-51.424599
+ARU,SBAU,Aracatuba,America/Sao_Paulo,-21.141479,-50.424575
+AQA,SBAQ,Araraquara,America/Sao_Paulo,-21.812,-48.132999
+MII,SBML,Marilia,America/Sao_Paulo,-22.196899,-49.926485
+JTC,SBAE,Bauru-Arealva,America/Sao_Paulo,-22.160755,-49.070325
+SOD,SDCO,Sorocaba,America/Sao_Paulo,-23.478001,-47.490002
+SJK,SBSJ,Sao Jose dos Campos,America/Sao_Paulo,-23.2292,-45.8615
+UDI,SBUL,Uberlandia,America/Sao_Paulo,-18.883579,-48.225936
+UBA,SBUR,Uberaba,America/Sao_Paulo,-19.765036,-47.964805
+MOC,SBMK,Montes Claros,America/Sao_Paulo,-16.706919,-43.818901
+IPN,SBIP,Ipatinga,America/Sao_Paulo,-19.470699,-42.487598
+GVR,SBGV,Governador Valadares,America/Sao_Paulo,-18.895882,-41.982869
+VAG,SBVG,Varginha,America/Sao_Paulo,-21.591375,-45.474116
+CFB,SBCB,Cabo Frio,America/Sao_Paulo,-22.921485,-42.071874
+CAW,SBCP,Campos dos Goytacazes,America/Sao_Paulo,-21.698299,-41.301701
+CPV,SBKG,Campina Grande,America/Fortaleza,-7.269662,-35.896057
+IZA,SBZM,Juiz de Fora Zona da Mata,America/Sao_Paulo,-21.513086,-43.173069
+BVH,SBVH,Vilhena,America/Porto_Velho,-12.6944,-60.098301
+SMT,SBSO,Sorriso,America/Cuiaba,-12.479177,-55.672341
+TMT,SBTB,Porto Trombetas,America/Santarem,-1.4896,-56.396801
+TBT,SBTT,Tabatinga,America/Manaus,-4.25567,-69.935799
+OYK,SBOI,Oiapoque,America/Belem,3.85412,-51.797056
+GNM,SNGI,Guanambi,America/Bahia,-14.2082,-42.746101
+GEL,SBNM,Santo Angelo,America/Sao_Paulo,-28.282503,-54.169623
+PMG,SBPP,Ponta Pora,America/Campo_Grande,-22.549601,-55.702599
+ARX,SBAC,Aracati,America/Fortaleza,-4.568896,-37.805135
+MVF,SBMS,Mossoro,America/Fortaleza,-5.20192,-37.3643
+SJL,SBUA,Sao Gabriel da Cachoeira,America/Manaus,-0.14835,-66.9855
+UNA,SBTC,Una-Comandatuba,America/Bahia,-15.354358,-38.998729
+PTO,SBPO,Pato Branco,America/Sao_Paulo,-26.217184,-52.694463
+RPU,SBUY,Coari Urucu,America/Manaus,-4.884263,-65.355421
+AGT,SGES,Ciudad del Este Guarani,America/Asuncion,-25.46,-54.84
+CUR,TNCC,Curacao Hato,America/Curacao,12.1889,-68.9598
+EZE,SAEZ,Buenos Aires Ezeiza,America/Argentina/Buenos_Aires,-34.8222,-58.5358
+FLL,KFLL,Fort Lauderdale,America/New_York,26.0726,-80.1527
+LIS,LPPT,Lisboa Humberto Delgado,Europe/Lisbon,38.7813,-9.1359
+MCO,KMCO,Orlando,America/New_York,28.4294,-81.309
+MVD,SUMU,Montevideo Carrasco,America/Montevideo,-34.8384,-56.0308
+OPO,LPPR,Porto Francisco Sa Carneiro,Europe/Lisbon,41.2481,-8.6814
+PDP,SULS,Punta del Este,America/Montevideo,-34.8551,-55.0943
+SCL,SCEL,Santiago Arturo Merino Benitez,America/Santiago,-33.393,-70.7858

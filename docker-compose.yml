@@ -1,0 +1,22 @@
+# API malha x NOTAM x pista molhada. Publicada pelo Caddy do ~/fortran em /malha/ (tira o prefixo).
+# Mesma rede do Caddy e do notam-schedule: chama http://notam-schedule:8000 por dentro da rede.
+# A porta no host fica só no localhost do servidor (diagnóstico com curl).
+services:
+  malha-lpp:
+    build: .
+    container_name: malha-lpp
+    restart: unless-stopped
+    env_file: .env                  # API_KEY, NOTAM_API_KEY, TOMORROW_API_KEY (não vão pro git)
+    environment:
+      NOTAM_API_URL: http://notam-schedule:8000
+    volumes:
+      - ./data/cache:/app/data/cache  # cache da AccuWeather e da Tomorrow.io sobrevive ao redeploy
+    ports:
+      - "127.0.0.1:8003:3000"       # no host: 8000 = notam-tw, 8001 = mega_map, 8002 = notam-schedule
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-fortran_default}

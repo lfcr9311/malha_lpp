@@ -1,0 +1,59 @@
+# Deploy automático: a cada push na master, roda typecheck e testes (offline, sem APIs externas),
+# testa o build da imagem, entra no EC2 por SSH e roda deploy/atualizar.sh (git reset + docker compose up --build).
+# O Caddy do ~/fortran publica a API em /malha/ (rota em fortran/deploy/Caddyfile).
+# Configuração (secrets, chave SSH, primeira instalação): deploy/README.md.
+name: Deploy no EC2
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:          # botão "Run workflow" na aba Actions
+
+# um deploy por vez; um push durante o deploy espera o anterior terminar
+concurrency:
+  group: deploy-ec2-malha-lpp
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Typecheck e testes
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Build da imagem
+        run: docker build -t malha-lpp:ci .
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Atualizar o servidor
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          for v in EC2_HOST EC2_USER EC2_SSH_KEY EC2_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::Falta o secret $v (Settings > Secrets and variables > Actions)"; exit 1; }
+          done
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          EC2_HOST=$(printf '%s' "$EC2_HOST" | tr -d '[:space:]')
+          EC2_USER=$(printf '%s' "$EC2_USER" | tr -d '[:space:]')
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+              -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+              "$EC2_USER@$EC2_HOST" \
+              "DEPLOY_BRANCH='${{ github.ref_name }}' bash ~/projeto_malha_lpp/deploy/atualizar.sh"

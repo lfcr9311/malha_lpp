@@ -1,0 +1,10 @@
+node_modules
+dist
+data/cache
+test
+*.pdf
+resultado*.json
+malha*.xlsx
+.env
+.env.*
+run.sh

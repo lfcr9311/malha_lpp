@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding = "ISO-8859-13" standalone="no" ?>
+<AccuWeather>
+<CreatedDate>2026-12-31T01:00:00</CreatedDate>
+<Body>
+<Town_name_1>GALEAO / RIO, BR</Town_name_1>
+<State>BR</State>
+<Period pnumber="0">
+<StationId>SBGL</StationId>
+<Time_of_Weather>2026-12-31 01:00 GMT</Time_of_Weather>
+<TIMEZONE>GMT</TIMEZONE>
+<Hourly_Temperature unit="Celsius">26.7</Hourly_Temperature>
+<Hourly_Heat_Index_Temperature unit="Celsius">30.0</Hourly_Heat_Index_Temperature>
+<Hourly_Wind_Chill_Temperature unit="Celsius">26.7</Hourly_Wind_Chill_Temperature>
+<Hourly_Feels_Like unit="Celsius">30.0</Hourly_Feels_Like>
+<Hourly_Dew_Pt_Temperature unit="Celsius">23.3</Hourly_Dew_Pt_Temperature>
+<Hourly_Normal_Dew_Pt_Temperature unit="Celsius">22.2</Hourly_Normal_Dew_Pt_Temperature>
+<Hourly_Relative_Humidity unit="%">82</Hourly_Relative_Humidity>
+<Hourly_Normal_Relative_Humidity unit="%">83</Hourly_Normal_Relative_Humidity>
+<Hourly_Wind_Direction units="Degrees">118</Hourly_Wind_Direction>
+<Hourly_Wind_Speed unit="k.p.h.">8.0</Hourly_Wind_Speed>
+<Hourly_Wind_Gust_If_Any unit="k.p.h.">11.3</Hourly_Wind_Gust_If_Any>
+<Hourly_Visibility units="km">16.2</Hourly_Visibility>
+<Hourly_Water_Equivalent units="mm">0.0</Hourly_Water_Equivalent>
+<Hourly_Pressure unit="mb">54.5</Hourly_Pressure>
+<Hourly_Weather_Text>Partly Cloudy</Hourly_Weather_Text>
+<Hourly_Numeric_Weather_Code>43</Hourly_Numeric_Weather_Code>
+</Period>
+<Period pnumber="1">
+<StationId>SBGL</StationId>
+<Time_of_Weather>2026-12-31 02:00 GMT</Time_of_Weather>
+<TIMEZONE>GMT</TIMEZONE>
+<Hourly_Temperature unit="Celsius">26.1</Hourly_Temperature>
+<Hourly_Heat_Index_Temperature unit="Celsius">29.2</Hourly_Heat_Index_Temperature>
+<Hourly_Wind_Chill_Temperature unit="Celsius">26.1</Hourly_Wind_Chill_Temperature>
+<Hourly_Feels_Like unit="Celsius">29.2</Hourly_Feels_Like>
+<Hourly_Dew_Pt_Temperature unit="Celsius">23.3</Hourly_Dew_Pt_Temperature>
+<Hourly_Normal_Dew_Pt_Temperature unit="Celsius">22.2</Hourly_Normal_Dew_Pt_Temperature>
+<Hourly_Relative_Humidity unit="%">85</Hourly_Relative_Humidity>
+<Hourly_Normal_Relative_Humidity unit="%">84</Hourly_Normal_Relative_Humidity>
+<Hourly_Wind_Direction units="Degrees">122</Hourly_Wind_Direction>
+<Hourly_Wind_Speed unit="k.p.h.">6.4</Hourly_Wind_Speed>
+<Hourly_Wind_Gust_If_Any unit="k.p.h.">6.4</Hourly_Wind_Gust_If_Any>
+<Hourly_Visibility units="km">16.2</Hourly_Visibility>
+<Hourly_Water_Equivalent units="mm">0.0</Hourly_Water_Equivalent>
+<Hourly_Pressure unit="mb">54.5</Hourly_Pressure>
+<Hourly_Weather_Text>Partly Cloudy</Hourly_Weather_Text>
+<Hourly_Numeric_Weather_Code>43</Hourly_Numeric_Weather_Code>
+</Period>
+<Period pnumber="2">
+<StationId>SBGL</StationId>
+<Time_of_Weather>2026-12-31 03:00 GMT</Time_of_Weather>
+<TIMEZONE>GMT</TIMEZONE>
+<Hourly_Temperature unit="Celsius">25.6</Hourly_Temperature>
+<Hourly_Heat_Index_Temperature unit="Celsius">28.8</Hourly_Heat_Index_Temperature>
+<Hourly_Wind_Chill_Temperature unit="Celsius">25.6</Hourly_Wind_Chill_Temperature>
+<Hourly_Feels_Like unit="Celsius">28.8</Hourly_Feels_Like>
+<Hourly_Dew_Pt_Temperature unit="Celsius">23.9</Hourly_Dew_Pt_Temperature>
+<Hourly_Normal_Dew_Pt_Temperature unit="Celsius">22.2</Hourly_Normal_Dew_Pt_Temperature>
+<Hourly_Relative_Humidity unit="%">90</Hourly_Relative_Humidity>
+<Hourly_Normal_Relative_Humidity unit="%">85</Hourly_Normal_Relative_Humidity>
+<Hourly_Wind_Direction units="Degrees">126</Hourly_Wind_Direction>
+<Hourly_Wind_Speed unit="k.p.h.">4.8</Hourly_Wind_Speed>
+<Hourly_Wind_Gust_If_Any unit="k.p.h.">4.8</Hourly_Wind_Gust_If_Any>
+<Hourly_Visibility units="km">16.2</Hourly_Visibility>
+<Hourly_Water_Equivalent units="mm">0.0</Hourly_Water_Equivalent>
+<Hourly_Pressure unit="mb">54.5</Hourly_Pressure>
+<Hourly_Weather_Text>Mostly Clear</Hourly_Weather_Text>
+<Hourly_Numeric_Weather_Code>45</Hourly_Numeric_Weather_Code>
+</Period>
+<Period pnumber="3">
+<StationId>SBGL</StationId>
+<Time_of_Weather>2026-12-31 04:00 GMT</Time_of_Weather>
+<TIMEZONE>GMT</TIMEZONE>
+<Hourly_Temperature unit="Celsius">25.6</Hourly_Temperature>
+<Hourly_Heat_Index_Temperature unit="Celsius">28.8</Hourly_Heat_Index_Temperature>
+<Hourly_Wind_Chill_Temperature unit="Celsius">25.6</Hourly_Wind_Chill_Temperature>
+<Hourly_Feels_Like unit="Celsius">28.8</Hourly_Feels_Like>
+<Hourly_Dew_Pt_Temperature unit="Celsius">23.9</Hourly_Dew_Pt_Temperature>
+<Hourly_Normal_Dew_Pt_Temperature unit="Celsius">22.1</Hourly_Normal_Dew_Pt_Temperature>
+<Hourly_Relative_Humidity unit="%">90</Hourly_Relative_Humidity>
+<Hourly_Normal_Relative_Humidity unit="%">86</Hourly_Normal_Relative_Humidity>
+<Hourly_Wind_Direction units="Degrees">88</Hourly_Wind_Direction>
+<Hourly_Wind_Speed unit="k.p.h.">3.2</Hourly_Wind_Speed>
+<Hourly_Wind_Gust_If_Any unit="k.p.h.">4.8</Hourly_Wind_Gust_If_Any>
+<Hourly_Visibility units="km">11.4</Hourly_Visibility>
+<Hourly_Water_Equivalent units="mm">4.2</Hourly_Water_Equivalent>
+<Hourly_Pressure unit="mb">54.5</Hourly_Pressure>
+<Hourly_Weather_Text>Clear</Hourly_Weather_Text>
+<Hourly_Numeric_Weather_Code>47</Hourly_Numeric_Weather_Code>
+</Period>
+</Body>
+</AccuWeather>
