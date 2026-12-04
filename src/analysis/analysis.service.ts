@@ -6,7 +6,7 @@ import { LegRequest, LegResult, NotamClient } from '../notam/notam.client';
 import { Flight, parseSchedule, readRows } from '../schedule/schedule.parser';
 import { AccuWeatherEfasClient, EfasHour } from '../weather/accuweather-efas.client';
 import { WET_RUNWAY } from '../weather/rain-rules';
-import { DailyNormal, normalFor, TomorrowClient, TomorrowHour } from '../weather/tomorrow.client';
+import { DailyNormal, normalFor, TOMORROW_LIMITS, TomorrowClient, TomorrowHour } from '../weather/tomorrow.client';
 import { AirportGap, AnalysisResult, LegAssessment } from './analysis.types';
 import { climatologyFor, forecastIn, probabilityIn, weatherStatus } from './assess';
 import { closureWindows } from './windows';
@@ -66,7 +66,14 @@ export class AnalysisService {
       .map(({ leg, r }) => ({ leg, r, windows: closureWindows(parseIsoUtc(leg.time), margin, r.notams) }))
       .map((x) => (x.windows.length ? x : { ...x, windows: [{ start: parseIsoUtc(x.leg.time), end: parseIsoUtc(x.leg.time) }] }));
 
+    const t0 = this.tomorrow.stats();
     const weather = await this.weather(affected, now, warnings);
+    const t1 = this.tomorrow.stats();
+    this.log.log(
+      `Tomorrow.io nesta análise: ${t1.requests - t0.requests} requests, ${t1.cacheHits - t0.cacheHits} do cache, ` +
+        `${t1.errors - t0.errors} erros (${t1.rateLimited - t0.rateLimited} por limite 429) | ` +
+        `última hora ${t1.lastHour}/${TOMORROW_LIMITS.hour} | 24 h ${t1.last24h}/${TOMORROW_LIMITS.day}`,
+    );
     const threshold = this.config.tomorrow.normalsThresholdMm;
 
     const restricted: LegAssessment[] = affected.map(({ leg, r, windows }) => {
@@ -113,6 +120,14 @@ export class AnalysisService {
     }
     return {
       filename,
+      tomorrowUsage: {
+        requests: t1.requests - t0.requests,
+        cacheHits: t1.cacheHits - t0.cacheHits,
+        errors: t1.errors - t0.errors,
+        rateLimited: t1.rateLimited - t0.rateLimited,
+        lastHour: t1.lastHour,
+        last24h: t1.last24h,
+      },
       generatedAt: now,
       period: schedule.flights.length ? { from: new Date(first), to: new Date(last) } : null,
       flights: schedule.flights.length,

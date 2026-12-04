@@ -75,6 +75,12 @@ export class AnalysisController {
         'content-type': 'application/pdf',
         'content-disposition': `attachment; filename="malha-pista-molhada-${stamp}.pdf"`,
         'content-length': String(pdf.length),
+        // consumo da Tomorrow.io nesta análise (o cliente registra no log dele)
+        'x-tomorrow-requests': String(result.tomorrowUsage.requests),
+        'x-tomorrow-cache-hits': String(result.tomorrowUsage.cacheHits),
+        'x-tomorrow-errors': String(result.tomorrowUsage.errors),
+        'x-tomorrow-last-hour': String(result.tomorrowUsage.lastHour),
+        'x-tomorrow-last-24h': String(result.tomorrowUsage.last24h),
       })
       .end(pdf);
   }

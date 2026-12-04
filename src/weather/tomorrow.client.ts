@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import * as path from 'path';
 import { FileCache } from '../common/file-cache';
 import { addDays, hourKey, MINUTE, parseIsoUtc } from '../common/time';
 import { AppConfig } from '../config/app-config';
@@ -35,6 +37,18 @@ export interface DailyNormal {
 }
 
 export class TomorrowError extends Error {}
+
+/** Contagem de requests à Tomorrow.io (limites do plano: 2000/hora e 10000/dia). */
+export interface TomorrowStats {
+  requests: number; // HTTP feitos desde que a API subiu
+  cacheHits: number;
+  errors: number;
+  rateLimited: number; // respostas 429
+  lastHour: number;
+  last24h: number;
+}
+
+export const TOMORROW_LIMITS = { hour: 2000, day: 10000 };
 
 type Timelines = { data?: { timelines?: { timestep?: string; intervals?: { startTime: string; values: Record<string, unknown> }[] }[] } };
 
@@ -84,9 +98,56 @@ export class TomorrowClient {
   private readonly log = new Logger(TomorrowClient.name);
   private readonly cache: FileCache;
   private nextSlot = 0;
+  /** horários (ms) das requests das últimas 24 h; gravados em disco para sobreviver a reinício/deploy */
+  private calls: number[] = [];
+  private readonly callsFile: string;
+  private counters = { requests: 0, cacheHits: 0, errors: 0, rateLimited: 0 };
 
   constructor(private readonly config: AppConfig) {
     this.cache = new FileCache(`${config.cacheDir}/tomorrow`);
+    this.callsFile = path.join(config.cacheDir, 'tomorrow', 'requests.log');
+    this.loadCalls();
+  }
+
+  stats(now = Date.now()): TomorrowStats {
+    this.prune(now);
+    return {
+      ...this.counters,
+      lastHour: this.calls.filter((t) => t > now - 3_600_000).length,
+      last24h: this.calls.length,
+    };
+  }
+
+  private prune(now: number): void {
+    const cut = now - 86_400_000;
+    if (this.calls.length && this.calls[0] <= cut) this.calls = this.calls.filter((t) => t > cut);
+  }
+
+  private loadCalls(): void {
+    try {
+      if (!existsSync(this.callsFile)) return;
+      const cut = Date.now() - 86_400_000;
+      this.calls = readFileSync(this.callsFile, 'utf-8')
+        .split('\n')
+        .map(Number)
+        .filter((t) => Number.isFinite(t) && t > cut);
+      writeFileSync(this.callsFile, this.calls.map((t) => `${t}\n`).join('')); // compacta: só as últimas 24 h
+      this.log.log(`Tomorrow.io: ${this.stats().lastHour} requests na última hora, ${this.calls.length} nas últimas 24 h (de ${this.callsFile})`);
+    } catch (e) {
+      this.log.warn(`não consegui ler ${this.callsFile}: ${(e as Error).message}`);
+    }
+  }
+
+  private recordCall(): void {
+    const now = Date.now();
+    this.calls.push(now);
+    this.counters.requests++;
+    try {
+      mkdirSync(path.dirname(this.callsFile), { recursive: true });
+      appendFileSync(this.callsFile, `${now}\n`);
+    } catch {
+      /* contagem em memória continua valendo */
+    }
   }
 
   get enabled(): boolean {
@@ -103,8 +164,9 @@ export class TomorrowClient {
     const { forecastHours, cacheMinutes } = this.config.tomorrow;
     const key = `timelines_${icao}.json`;
     let raw = await this.cache.get(key, cacheMinutes * MINUTE);
+    if (raw) this.counters.cacheHits++;
     if (!raw) {
-      raw = await this.post('/timelines', {
+      raw = await this.post(`/timelines ${icao}`, '/timelines', {
         location: `${lat},${lon}`,
         fields: ['rainIntensity', 'precipitationProbability'],
         units: 'metric',
@@ -123,8 +185,9 @@ export class TomorrowClient {
     for (const [start, end] of normalsRanges(monthDays)) {
       const key = `normals_${icao}_${start}_${end}.json`;
       let raw = await this.cache.get(key, Infinity);
+      if (raw) this.counters.cacheHits++;
       if (!raw) {
-        raw = await this.post('/historical/normals', {
+        raw = await this.post(`/historical/normals ${icao} ${start}..${end}`, '/historical/normals', {
           location: `${lat},${lon}`,
           fields: NORMAL_FIELDS,
           timesteps: ['1d'],
@@ -148,7 +211,7 @@ export class TomorrowClient {
     if (slot > now) await sleep(slot - now);
   }
 
-  private async post(path: string, body: unknown): Promise<string> {
+  private async post(label: string, path: string, body: unknown): Promise<string> {
     if (!this.enabled) throw new TomorrowError('TOMORROW_API_KEY não configurada');
     const url = `${BASE}${path}?apikey=${encodeURIComponent(this.config.tomorrow.key)}`;
     let resp: Response;
@@ -162,6 +225,13 @@ export class TomorrowClient {
         signal: AbortSignal.timeout(60_000),
       });
       text = await resp.text();
+      this.recordCall();
+      if (resp.status === 429) this.counters.rateLimited++;
+      const st = this.stats();
+      this.log.log(
+        `Tomorrow.io ${label} -> HTTP ${resp.status} | request #${st.requests} desde o início | ` +
+          `última hora ${st.lastHour}/${TOMORROW_LIMITS.hour} | 24 h ${st.last24h}/${TOMORROW_LIMITS.day}`,
+      );
       // 429 por segundo: espera (Retry-After ou 1s, 2s, 4s) e tenta de novo; limite por hora/dia não adianta insistir
       if (resp.status !== 429 || attempt >= 3) break;
       const retryAfter = Number(resp.headers.get('retry-after'));
@@ -171,6 +241,7 @@ export class TomorrowClient {
       await sleep(wait);
     }
     if (!resp.ok) {
+      this.counters.errors++;
       this.log.error(`Tomorrow.io ${path} ${resp.status}: ${text.slice(0, 300)}`);
       throw new TomorrowError(resp.status === 429 ? 'limite de requests da Tomorrow.io atingido' : `HTTP ${resp.status}`);
     }

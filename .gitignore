@@ -3,6 +3,7 @@ dist/
 data/cache/
 test/output/
 .env
+.env.*
 *.pdf
 resultado*.json
 malha*.xlsx

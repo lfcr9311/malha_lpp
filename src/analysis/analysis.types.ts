@@ -81,6 +81,8 @@ export interface AnalysisResult {
   restricted: LegAssessment[];
   notamGaps: AirportGap[]; // aeroportos sem dados de NOTAM (erro ou fora da cobertura)
   warnings: string[];
+  /** requests à Tomorrow.io feitas nesta análise e consumo da cota (2000/hora, 10000/dia) */
+  tomorrowUsage: { requests: number; cacheHits: number; errors: number; rateLimited: number; lastHour: number; last24h: number };
   params: {
     marginMinutes: number;
     timeBasis: string;
