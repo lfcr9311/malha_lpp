@@ -88,6 +88,7 @@ export interface AnalysisResult {
     timeBasis: string;
     wetRunwayMmH: number;
     normalsThresholdMm: number;
+    auxRunways: string[]; // "SBSV 17/35": só fechamentos destas pistas (vazio = todas)
     efasHorizon: Date;
     tomorrowHorizon: Date | null;
   };

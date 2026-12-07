@@ -148,7 +148,8 @@ export class PdfReportService {
       rows,
     );
     doc.moveDown(0.4).font('Helvetica-Oblique').fontSize(7.5).fillColor(COLORS.muted).text(
-      '* nenhuma pista disponível no horário.  (c) NOTAM condicional (fechamento com exceções).  ' +
+      (res.params.auxRunways.length ? `Só fechamento das pistas ${res.params.auxRunways.join(', ')} (aeródromo fechado não entra).  ` : '') +
+        '* nenhuma pista disponível no horário.  (c) NOTAM condicional (fechamento com exceções).  ' +
         `Pista molhada prevista: mais de ${res.params.wetRunwayMmH} mm/h na AccuWeather ou na Tomorrow.io; chuva: >= 2,6 mm/h; chuva leve: >= 0,5 mm/h. ` +
         'Sem previsão: horário além do alcance das previsões (use a probabilidade histórica, que é a chance do dia ser chuvoso).',
       MARGIN,

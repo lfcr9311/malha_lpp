@@ -18,7 +18,7 @@ import { DailyNormal, TomorrowClient } from '../src/weather/tomorrow.client';
 const ROOT = path.join(__dirname, '..');
 const MALHA = path.join(ROOT, 'malha.xlsx');
 
-const env: Record<string, string> = { NOTAM_API_URL: 'http://notam.invalid', NOTAM_MARGIN_MIN: '0', TOMORROW_API_KEY: 'fake' };
+const env: Record<string, string> = { NOTAM_API_URL: 'http://notam.invalid', NOTAM_MARGIN_MIN: '0', TOMORROW_API_KEY: 'fake', AUX_RUNWAYS: '' };
 const config = new AppConfig({ get: (k: string) => env[k] } as never);
 const airports = new AirportsService(config);
 airports.load(readFileSync(path.join(ROOT, 'data/airports.csv'), 'utf-8'));

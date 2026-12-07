@@ -11,6 +11,22 @@ import { AirportGap, AnalysisResult, LegAssessment } from './analysis.types';
 import { climatologyFor, forecastIn, probabilityIn, weatherStatus } from './assess';
 import { closureWindows } from './windows';
 
+/** Cabeceiras de uma pista sem sufixo L/R/C: "17L/35R" -> ["17", "35"]. */
+function ends(rwy: string): string[] {
+  return rwy.toUpperCase().replace(/^RWY\s*/, '').split('/').map((e) => e.trim().replace(/[LRC]$/, '')).filter(Boolean);
+}
+
+/**
+ * Mantém só os NOTAMs de pista fechada (RUNWAY_CLOSED) que citam a pista `rwy` (qualquer cabeceira).
+ * Aeródromo fechado e fechamento sem pista identificada ficam de fora. Sem NOTAM restante, a perna não é afetada.
+ */
+function onlyRunway(r: LegResult, rwy: string | undefined): LegResult {
+  if (!rwy || r.status !== 'ok') return r;
+  const want = ends(rwy);
+  const notams = r.notams.filter((n) => n.category === 'RUNWAY_CLOSED' && n.runways.some((x) => ends(x).some((e) => want.includes(e))));
+  return { ...r, notams, restricted: notams.length > 0, no_runway: notams.length > 0 && r.no_runway };
+}
+
 interface Leg extends LegRequest {
   flight: Flight;
   at: Airport;
@@ -55,10 +71,12 @@ export class AnalysisService {
       to: opts.to,
     });
     const warnings = [...schedule.warnings];
-    const legs = this.legs(schedule.flights);
+    const aux = this.config.auxRunways;
+    const legs = this.legs(schedule.flights).filter((l) => !aux.size || aux.has(l.airport));
     this.log.log(`${schedule.flights.length} voos, ${legs.length} pernas -> runway-check`);
 
-    const results = legs.length ? await this.notams.runwayCheck(legs.map(({ id, airport, operation, time }) => ({ id, airport, operation, time }))) : [];
+    const raw = legs.length ? await this.notams.runwayCheck(legs.map(({ id, airport, operation, time }) => ({ id, airport, operation, time }))) : [];
+    const results = aux.size ? raw.map((r) => onlyRunway(r, aux.get(r.airport))) : raw;
     const margin = this.config.notam.marginMinutes;
     const affected = legs
       .map((leg, i) => ({ leg, r: results[i] }))
@@ -140,6 +158,7 @@ export class AnalysisService {
         timeBasis: this.config.timeBasis.toUpperCase(),
         wetRunwayMmH: WET_RUNWAY,
         normalsThresholdMm: threshold,
+        auxRunways: [...aux].map(([icao, rwy]) => `${icao} ${rwy}`),
         efasHorizon: this.efas.horizon(now),
         tomorrowHorizon: this.tomorrow.enabled ? this.tomorrow.horizon(now) : null,
       },

@@ -24,7 +24,7 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import BinaryIO, Optional, Union
+from typing import BinaryIO, Optional, Sequence, Union
 
 import requests
 
@@ -40,6 +40,9 @@ TIMEOUT_HEALTH = (10, 20)
 TIMEOUT_RELATORIO = (10, 900)
 
 Malha = Union[str, Path, bytes, BinaryIO]
+
+# o PDF sai só com estes aeroportos (ICAO ou IATA); None/vazio = todos
+AEROPORTOS_PADRAO = ("SBSV", "SBBE")
 
 
 class MalhaApiError(Exception):
@@ -108,6 +111,7 @@ def gerar_relatorio(
     url: Optional[str] = None,
     api_key: Optional[str] = None,
     checar_antes: bool = True,
+    aeroportos: Optional[Sequence[str]] = AEROPORTOS_PADRAO,
 ) -> bytes:
     """
     Envia a malha (.xlsx ou .csv) e devolve o PDF do relatório (bytes).
@@ -116,6 +120,7 @@ def gerar_relatorio(
     salvar_em:    se informado, grava o PDF neste caminho também
     nome_arquivo: nome enviado à API (padrão: nome do arquivo; importa a extensão .xlsx/.csv)
     checar_antes: faz o GET /health antes e não envia a malha se a API não estiver pronta
+    aeroportos:   só estes aeroportos no PDF (padrão SBSV e SBBE); None ou vazio = todos
 
     O período é decidido pela API: de hoje + 7 dias até o fim da malha.
     Levanta MalhaApiError em qualquer falha.
@@ -133,6 +138,7 @@ def gerar_relatorio(
             f"{url}/api/malha/relatorio",
             headers={"X-API-Key": api_key},
             files={"file": (nome, dados, tipo)},
+            params={"airport": ",".join(aeroportos)} if aeroportos else None,
             timeout=TIMEOUT_RELATORIO,
         )
     except requests.Timeout as e:

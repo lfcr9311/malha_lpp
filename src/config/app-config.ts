@@ -61,6 +61,20 @@ export class AppConfig {
     };
   }
 
+  /**
+   * Aeroportos analisados e a pista que interessa em cada um (AUX_RUNWAYS="SBSV:17/35,SBBE:03/21").
+   * Só entram pernas nesses aeroportos e só NOTAMs de fechamento dessa pista. AUX_RUNWAYS vazio = todos.
+   */
+  get auxRunways(): Map<string, string> {
+    const raw = this.env.get<string>('AUX_RUNWAYS') ?? 'SBSV:17/35,SBBE:03/21';
+    const map = new Map<string, string>();
+    for (const item of raw.split(',')) {
+      const [icao, rwy] = item.split(':').map((s) => s?.trim().toUpperCase());
+      if (icao && rwy) map.set(icao, rwy);
+    }
+    return map;
+  }
+
   get airportsFile(): string {
     return this.str('AIRPORTS_FILE', 'data/airports.csv');
   }
