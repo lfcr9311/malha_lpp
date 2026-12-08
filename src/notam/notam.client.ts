@@ -47,6 +47,28 @@ export interface LegResult {
   notams: LegNotam[];
 }
 
+/** Dados completos de um NOTAM (GET /api/notams): texto (item E) e horários (itens B, C, D). */
+export interface NotamDetail {
+  id: string; // ICAO|número
+  number: string;
+  airport: string;
+  category: string;
+  description: string;
+  runways: string[];
+  conditional: boolean;
+  activePeriods: NotamPeriod[]; // períodos ativos dentro da janela pedida
+  text: string;
+  schedule: string; // item D como publicado ("" = sem item D)
+  scheduleUnderstood: boolean;
+  validFrom: string | null; // item B
+  validTo: string | null; // item C (null = permanente)
+  permanent: boolean;
+  validToEstimated: boolean;
+}
+
+/** /api/notams aceita janela de no máximo 62 dias. */
+const NOTAMS_WINDOW_MS = 60 * 86_400_000;
+
 @Injectable()
 export class NotamClient {
   private readonly log = new Logger(NotamClient.name);
@@ -76,6 +98,48 @@ export class NotamClient {
       this.log.log(`runway-check: ${Math.min(i + batch, legs.length)}/${legs.length} pernas`);
     }
     return results;
+  }
+
+  /**
+   * Texto completo e horários dos NOTAMs de pista dos aeroportos na janela, por id (ICAO|número).
+   * Janelas maiores que 60 dias viram várias chamadas.
+   */
+  async details(icaos: string[], from: Date, to: Date): Promise<Map<string, NotamDetail>> {
+    const { url, key, timeoutMs } = this.config.notam;
+    const out = new Map<string, NotamDetail>();
+    if (!url || !icaos.length) return out;
+    for (let a = from.getTime(); a < to.getTime(); a += NOTAMS_WINDOW_MS) {
+      const b = Math.min(a + NOTAMS_WINDOW_MS, to.getTime());
+      const qs = new URLSearchParams({ icao: icaos.join(','), from: new Date(a).toISOString(), to: new Date(b).toISOString() });
+      const resp = await fetch(`${url}/api/notams?${qs}`, {
+        headers: key ? { 'x-api-key': key } : {},
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!resp.ok) throw new Error(`GET /api/notams respondeu ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+      const data = (await resp.json()) as { airports?: { notams?: Record<string, unknown>[] }[] };
+      for (const ap of data.airports ?? []) {
+        for (const n of ap.notams ?? []) {
+          out.set(String(n.id), {
+            id: String(n.id),
+            number: String(n.number ?? ''),
+            airport: String(n.airport ?? ''),
+            category: String(n.category ?? ''),
+            description: String(n.description ?? ''),
+            runways: (n.runways as string[] | undefined) ?? [],
+            conditional: (n.closure as { type?: string } | null | undefined)?.type === 'conditional',
+            activePeriods: [...(out.get(String(n.id))?.activePeriods ?? []), ...((n.active_periods as NotamPeriod[] | undefined) ?? [])],
+            text: String(n.text ?? ''),
+            schedule: String(n.schedule ?? ''),
+            scheduleUnderstood: n.schedule_understood !== false,
+            validFrom: (n.valid_from as string | null) ?? null,
+            validTo: (n.valid_to as string | null) ?? null,
+            permanent: !!n.permanent,
+            validToEstimated: !!n.valid_to_estimated,
+          });
+        }
+      }
+    }
+    return out;
   }
 
   private async call(url: string, key: string, legs: LegRequest[], margin: number, timeoutMs: number) {

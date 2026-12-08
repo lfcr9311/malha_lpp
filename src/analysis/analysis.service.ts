@@ -2,12 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Airport, AirportsService } from '../airports/airports.service';
 import { isoUtc, localMonthDay, mapLimit, parseIsoUtc } from '../common/time';
 import { AppConfig } from '../config/app-config';
-import { LegRequest, LegResult, NotamClient } from '../notam/notam.client';
+import { LegRequest, LegResult, NotamClient, NotamDetail } from '../notam/notam.client';
 import { Flight, parseSchedule, readRows } from '../schedule/schedule.parser';
 import { AccuWeatherEfasClient, EfasHour } from '../weather/accuweather-efas.client';
 import { WET_RUNWAY } from '../weather/rain-rules';
 import { DailyNormal, normalFor, TOMORROW_LIMITS, TomorrowClient, TomorrowHour } from '../weather/tomorrow.client';
-import { AirportGap, AnalysisResult, LegAssessment } from './analysis.types';
+import { AirportGap, AnalysisResult, LegAssessment, PeriodNotam } from './analysis.types';
 import { climatologyFor, forecastIn, probabilityIn, weatherStatus } from './assess';
 import { closureWindows } from './windows';
 
@@ -17,14 +17,31 @@ function ends(rwy: string): string[] {
 }
 
 /**
- * Mantém só os NOTAMs de pista fechada (RUNWAY_CLOSED) que citam a pista `rwy` (qualquer cabeceira).
- * Aeródromo fechado e fechamento sem pista identificada ficam de fora. Sem NOTAM restante, a perna não é afetada.
+ * Mantém só os NOTAMs de pista fechada (RUNWAY_CLOSED) que citam a pista principal `main` (qualquer cabeceira).
+ * Com a principal fechada a operação vai para a auxiliar, e aí a chuva importa.
+ * Aeródromo fechado, fechamento de outras pistas e fechamento sem pista identificada ficam de fora.
+ * Sem NOTAM restante, a perna não é afetada.
  */
-function onlyRunway(r: LegResult, rwy: string | undefined): LegResult {
-  if (!rwy || r.status !== 'ok') return r;
-  const want = ends(rwy);
-  const notams = r.notams.filter((n) => n.category === 'RUNWAY_CLOSED' && n.runways.some((x) => ends(x).some((e) => want.includes(e))));
+function closesMain(n: { category: string; runways: string[] }, main: string): boolean {
+  const want = ends(main);
+  return n.category === 'RUNWAY_CLOSED' && n.runways.some((x) => ends(x).some((e) => want.includes(e)));
+}
+
+function onlyRunway(r: LegResult, main: string | undefined): LegResult {
+  if (!main || r.status !== 'ok') return r;
+  const notams = r.notams.filter((n) => closesMain(n, main));
   return { ...r, notams, restricted: notams.length > 0, no_runway: notams.length > 0 && r.no_runway };
+}
+
+function detailInfo(d: NotamDetail | undefined) {
+  return {
+    text: d?.text ?? '',
+    schedule: d?.schedule ?? '',
+    validFrom: d?.validFrom ? parseIsoUtc(d.validFrom) : null,
+    validTo: d?.validTo ? parseIsoUtc(d.validTo) : null,
+    permanent: d?.permanent ?? false,
+    validToEstimated: d?.validToEstimated ?? false,
+  };
 }
 
 interface Leg extends LegRequest {
@@ -49,7 +66,7 @@ export interface AnalyzeOptions {
  * Malha -> pernas (decolagem na origem no STD, pouso no destino no STA) -> NOTAMs de pista fechada
  * (notam_schedule) -> nas pernas afetadas, chuva na interseção NOTAM x voo: previsão AccuWeather (mm/h),
  * probabilidade Tomorrow.io (até 15 dias) e probabilidade histórica (climate normals).
- * Meteorologia só é consultada para os aeroportos com perna afetada.
+ * Relatório e meteorologia só para as pernas com o horário do voo dentro do período ativo do NOTAM.
  */
 @Injectable()
 export class AnalysisService {
@@ -67,22 +84,28 @@ export class AnalysisService {
     const now = opts.now ?? new Date();
     const schedule = parseSchedule(await readRows(data, filename), (c) => this.airports.find(c), {
       basis: this.config.timeBasis,
+      utcOffsetHours: this.config.scheduleUtcOffset,
       from: opts.from,
       to: opts.to,
     });
     const warnings = [...schedule.warnings];
-    const aux = this.config.auxRunways;
-    const legs = this.legs(schedule.flights).filter((l) => !aux.size || aux.has(l.airport));
+    const main = this.config.mainRunways;
+    const legs = this.legs(schedule.flights).filter((l) => !main.size || main.has(l.airport));
     this.log.log(`${schedule.flights.length} voos, ${legs.length} pernas -> runway-check`);
 
     const raw = legs.length ? await this.notams.runwayCheck(legs.map(({ id, airport, operation, time }) => ({ id, airport, operation, time }))) : [];
-    const results = aux.size ? raw.map((r) => onlyRunway(r, aux.get(r.airport))) : raw;
+    const results = main.size ? raw.map((r) => onlyRunway(r, main.get(r.airport))) : raw;
     const margin = this.config.notam.marginMinutes;
+    const instant = (leg: Leg) => [{ start: parseIsoUtc(leg.time), end: parseIsoUtc(leg.time) }];
+    // só as pernas com o horário do voo (UTC) dentro de um período ativo do NOTAM de pista fechada
     const affected = legs
-      .map((leg, i) => ({ leg, r: results[i] }))
-      .filter(({ r }) => r.status === 'ok' && r.restricted)
-      .map(({ leg, r }) => ({ leg, r, windows: closureWindows(parseIsoUtc(leg.time), margin, r.notams) }))
-      .map((x) => (x.windows.length ? x : { ...x, windows: [{ start: parseIsoUtc(x.leg.time), end: parseIsoUtc(x.leg.time) }] }));
+      .map((leg, i) => ({ leg, r: results[i], closed: results[i].status === 'ok' && results[i].restricted }))
+      .filter(({ closed }) => closed)
+      .map((x) => ({ ...x, windows: closureWindows(parseIsoUtc(x.leg.time), margin, x.r.notams) }))
+      .map((x) => (x.windows.length ? x : { ...x, windows: instant(x.leg) }));
+
+    // com MAIN_RUNWAYS busca o período inteiro (lista de NOTAMs da principal mesmo sem voo afetado)
+    const details = await this.notamDetails(main.size ? legs : affected.map((x) => x.leg), warnings);
 
     const t0 = this.tomorrow.stats();
     const weather = await this.weather(affected, now, warnings);
@@ -94,7 +117,7 @@ export class AnalysisService {
     );
     const threshold = this.config.tomorrow.normalsThresholdMm;
 
-    const restricted: LegAssessment[] = affected.map(({ leg, r, windows }) => {
+    const all: LegAssessment[] = affected.map(({ leg, r, windows, closed }) => {
       const w = weather.get(leg.airport) ?? {};
       const time = parseIsoUtc(leg.time);
       const md = localMonthDay(time, leg.at.tz);
@@ -107,7 +130,13 @@ export class AnalysisService {
         airport: leg.airport,
         iata: leg.at.iata,
         other: leg.otherAt.icao,
+        origin: leg.flight.origin.icao,
+        destination: leg.flight.destination.icao,
+        std: leg.flight.std,
+        sta: leg.flight.sta,
+        aircraft: leg.flight.aircraft,
         time,
+        closed,
         severity: r.severity,
         noRunway: r.no_runway,
         openRunways: r.open_runways ?? [],
@@ -119,6 +148,8 @@ export class AnalysisService {
           runways: n.runways,
           conditional: n.closure?.type === 'conditional',
           operations: n.closure?.operations ?? null,
+          ...detailInfo(details.get(n.id)),
+          activePeriods: (n.active_periods ?? []).map((p) => ({ start: parseIsoUtc(p.start), end: parseIsoUtc(p.end) })),
         })),
         windows,
         forecast,
@@ -127,7 +158,24 @@ export class AnalysisService {
         status: weatherStatus(forecast, probability),
       };
     });
-    restricted.sort((a, b) => a.time.getTime() - b.time.getTime() || a.flight.localeCompare(b.flight));
+    all.sort((a, b) => a.time.getTime() - b.time.getTime() || a.flight.localeCompare(b.flight));
+    const restricted = all.filter((l) => l.closed);
+    const periodNotams: PeriodNotam[] = [...details.values()]
+      .filter((d) => main.size && main.has(d.airport) && closesMain(d, main.get(d.airport)!))
+      .map((d) => ({
+        airport: d.airport,
+        number: d.number,
+        category: d.category,
+        description: d.description,
+        severity: '',
+        runways: d.runways,
+        conditional: d.conditional,
+        operations: null,
+        ...detailInfo(d),
+        activePeriods: d.activePeriods.map((p) => ({ start: parseIsoUtc(p.start), end: parseIsoUtc(p.end) })),
+        affectedLegs: restricted.filter((l) => l.airport === d.airport && l.notams.some((n) => n.number === d.number)).length,
+      }))
+      .sort((a, b) => a.airport.localeCompare(b.airport) || (a.validFrom?.getTime() ?? 0) - (b.validFrom?.getTime() ?? 0));
 
     // reduce em vez de Math.min(...): a malha tem dezenas de milhares de horários
     let first = Infinity;
@@ -150,15 +198,18 @@ export class AnalysisService {
       period: schedule.flights.length ? { from: new Date(first), to: new Date(last) } : null,
       flights: schedule.flights.length,
       legs: legs.length,
+      all,
+      periodNotams,
       restricted,
       notamGaps: this.gaps(results),
       warnings,
       params: {
         marginMinutes: margin,
-        timeBasis: this.config.timeBasis.toUpperCase(),
+        timeBasis: this.config.scheduleUtcOffset !== null ? `UTC${this.config.scheduleUtcOffset >= 0 ? '+' : ''}${this.config.scheduleUtcOffset}` : this.config.timeBasis.toUpperCase(),
         wetRunwayMmH: WET_RUNWAY,
         normalsThresholdMm: threshold,
-        auxRunways: [...aux].map(([icao, rwy]) => `${icao} ${rwy}`),
+        scheduleUtcOffset: this.config.scheduleUtcOffset,
+        mainRunways: [...main].map(([icao, rwy]) => `${icao} ${rwy}`),
         efasHorizon: this.efas.horizon(now),
         tomorrowHorizon: this.tomorrow.enabled ? this.tomorrow.horizon(now) : null,
       },
@@ -170,6 +221,25 @@ export class AnalysisService {
       { id: `${i}|D`, airport: f.origin.icao, operation: 'departure' as const, time: isoUtc(f.std), flight: f, at: f.origin, otherAt: f.destination },
       { id: `${i}|A`, airport: f.destination.icao, operation: 'arrival' as const, time: isoUtc(f.sta), flight: f, at: f.destination, otherAt: f.origin },
     ]);
+  }
+
+  /** Texto completo e horários (B/C/D) dos NOTAMs dos aeroportos das pernas, na janela delas. Falha vira aviso. */
+  private async notamDetails(legs: Leg[], warnings: string[]): Promise<Map<string, NotamDetail>> {
+    if (!legs.length) return new Map();
+    const icaos = [...new Set(legs.map((l) => l.airport))].sort();
+    let from = Infinity;
+    let to = -Infinity;
+    for (const l of legs) {
+      const t = parseIsoUtc(l.time).getTime();
+      from = Math.min(from, t);
+      to = Math.max(to, t);
+    }
+    try {
+      return await this.notams.details(icaos, new Date(from - 3_600_000), new Date(to + 3_600_000));
+    } catch (err) {
+      warnings.push(`Texto completo dos NOTAMs indisponível: ${(err as Error).message}`);
+      return new Map();
+    }
   }
 
   /** Meteorologia dos aeroportos com perna afetada (até 4 aeroportos em paralelo). Falhas viram avisos. */

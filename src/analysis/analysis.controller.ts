@@ -61,8 +61,11 @@ export class AnalysisController {
     const codes = (airport ?? '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
     if (codes.length) {
       const keep = (icao: string, iata?: string) => codes.includes(icao) || (!!iata && codes.includes(iata.toUpperCase()));
+      const all = result.all.filter((l) => keep(l.airport, l.iata));
       result = {
         ...result,
+        all,
+        periodNotams: result.periodNotams.filter((n) => keep(n.airport) || all.some((l) => l.airport === n.airport)),
         restricted: result.restricted.filter((l) => keep(l.airport, l.iata)),
         notamGaps: result.notamGaps.filter((g) => keep(g.airport)),
       };

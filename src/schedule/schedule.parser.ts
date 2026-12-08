@@ -171,6 +171,8 @@ export function flightNumber(v: string, airline = ''): string {
 
 export interface ParseOptions {
   basis: TimeBasis;
+  /** fuso fixo da malha em horas (ex.: -3); quando definido, vale no lugar de basis */
+  utcOffsetHours?: number | null;
   from?: Date; // só voos com STD ou STA em [from, to); cada limite é opcional
   to?: Date;
 }
@@ -232,7 +234,13 @@ export function parseSchedule(raw: string[][], airports: Lookup, opts: ParseOpti
       if (!freq.has(day.getUTCDay())) continue;
       const [y, mo, d] = [day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()];
       const at = (hm: [number, number, number], tz: string) => {
-        const base = opts.basis === 'utc' ? new Date(Date.UTC(y, mo - 1, d, hm[0], hm[1])) : zonedToUtc(y, mo, d, hm[0], hm[1], tz);
+        const off = opts.utcOffsetHours;
+        const base =
+          off !== null && off !== undefined
+            ? new Date(Date.UTC(y, mo - 1, d, hm[0], hm[1]) - off * 3_600_000)
+            : opts.basis === 'utc'
+              ? new Date(Date.UTC(y, mo - 1, d, hm[0], hm[1]))
+              : zonedToUtc(y, mo, d, hm[0], hm[1], tz);
         return new Date(base.getTime() + hm[2] * DAY);
       };
       const stdUtc = at(std, origin.tz);

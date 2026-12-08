@@ -27,6 +27,17 @@ export class AppConfig {
     return this.num('REPORT_START_OFFSET_DAYS', 7);
   }
 
+  /**
+   * Fuso fixo dos horários da malha em horas (padrão -3: malha em horário de Brasília, NOTAM em UTC).
+   * Vazio = usa SCHEDULE_TIME_BASIS.
+   */
+  get scheduleUtcOffset(): number | null {
+    const raw = this.str('SCHEDULE_UTC_OFFSET', '-3');
+    if (raw === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
   get timeBasis(): TimeBasis {
     return this.str('SCHEDULE_TIME_BASIS', 'utc').toLowerCase() === 'local' ? 'local' : 'utc';
   }
@@ -62,11 +73,12 @@ export class AppConfig {
   }
 
   /**
-   * Aeroportos analisados e a pista que interessa em cada um (AUX_RUNWAYS="SBSV:17/35,SBBE:03/21").
-   * Só entram pernas nesses aeroportos e só NOTAMs de fechamento dessa pista. AUX_RUNWAYS vazio = todos.
+   * Aeroportos analisados e a pista principal de cada um (MAIN_RUNWAYS="SBSV:10/28,SBBE:07/25").
+   * Só entram pernas nesses aeroportos e só NOTAMs de fechamento dessa pista. MAIN_RUNWAYS vazio = todos os
+   * aeroportos e todas as pistas.
    */
-  get auxRunways(): Map<string, string> {
-    const raw = this.env.get<string>('AUX_RUNWAYS') ?? 'SBSV:17/35,SBBE:03/21';
+  get mainRunways(): Map<string, string> {
+    const raw = this.env.get<string>('MAIN_RUNWAYS') ?? 'SBSV:10/28,SBBE:07/25';
     const map = new Map<string, string>();
     for (const item of raw.split(',')) {
       const [icao, rwy] = item.split(':').map((s) => s?.trim().toUpperCase());

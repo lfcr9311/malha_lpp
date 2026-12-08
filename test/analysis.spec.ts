@@ -18,7 +18,7 @@ import { DailyNormal, TomorrowClient } from '../src/weather/tomorrow.client';
 const ROOT = path.join(__dirname, '..');
 const MALHA = path.join(ROOT, 'malha.xlsx');
 
-const env: Record<string, string> = { NOTAM_API_URL: 'http://notam.invalid', NOTAM_MARGIN_MIN: '0', TOMORROW_API_KEY: 'fake', AUX_RUNWAYS: '' };
+const env: Record<string, string> = { NOTAM_API_URL: 'http://notam.invalid', NOTAM_MARGIN_MIN: '0', TOMORROW_API_KEY: 'fake', MAIN_RUNWAYS: '', SCHEDULE_UTC_OFFSET: '' };
 const config = new AppConfig({ get: (k: string) => env[k] } as never);
 const airports = new AirportsService(config);
 airports.load(readFileSync(path.join(ROOT, 'data/airports.csv'), 'utf-8'));
@@ -48,6 +48,7 @@ airports.load(readFileSync(path.join(ROOT, 'data/airports.csv'), 'utf-8'));
 (existsSync(MALHA) ? describe : describe.skip)('análise ponta a ponta (simulada)', () => {
   // NOTAM: pista fechada em SBKP (VCP) todo dia 10:00-16:00Z de 10 a 12/12; SBGL sem dados de NOTAM
   const notams = {
+    details: jest.fn(async () => new Map()),
     runwayCheck: jest.fn(async (legs: LegRequest[]): Promise<LegResult[]> =>
       legs.map((l) => {
         const base = { id: l.id, airport: l.airport, operation: l.operation, time: l.time, error: null, severity: null, no_runway: false, open_runways: null, notams: [], restricted: false };
