@@ -20,6 +20,22 @@ export interface LegNotamInfo {
   runways: string[];
   conditional: boolean;
   operations: string | null;
+  /** item E completo (vazio se GET /api/notams falhou) */
+  text: string;
+  /** item D como publicado ("" = sem item D) */
+  schedule: string;
+  validFrom: Date | null; // item B
+  validTo: Date | null; // item C (null = permanente)
+  permanent: boolean;
+  validToEstimated: boolean;
+  /** períodos ativos do NOTAM que tocam a janela do voo */
+  activePeriods: Interval[];
+}
+
+export interface PeriodNotam extends LegNotamInfo {
+  airport: string;
+  /** pernas do relatório com este NOTAM ativo no horário */
+  affectedLegs: number;
 }
 
 export interface ForecastInfo {
@@ -53,7 +69,14 @@ export interface LegAssessment {
   airport: string; // ICAO
   iata: string;
   other: string; // ICAO do outro aeroporto do voo
+  origin: string; // ICAO
+  destination: string; // ICAO
+  std: Date; // saída (UTC)
+  sta: Date; // chegada (UTC)
+  aircraft: string;
   time: Date;
+  /** há NOTAM de pista fechada (a principal, com MAIN_RUNWAYS) no horário do voo */
+  closed: boolean;
   severity: string | null;
   noRunway: boolean;
   openRunways: string[];
@@ -78,6 +101,11 @@ export interface AnalysisResult {
   period: { from: Date; to: Date } | null;
   flights: number;
   legs: number;
+  /** pernas do relatório: só as com o horário do voo dentro do período ativo do NOTAM (pista principal fechada) */
+  all: LegAssessment[];
+  /** NOTAMs de fechamento da pista principal no período da malha (com ou sem voo afetado) */
+  periodNotams: PeriodNotam[];
+  /** só as pernas com pista fechada (subconjunto de all) */
   restricted: LegAssessment[];
   notamGaps: AirportGap[]; // aeroportos sem dados de NOTAM (erro ou fora da cobertura)
   warnings: string[];
@@ -86,9 +114,10 @@ export interface AnalysisResult {
   params: {
     marginMinutes: number;
     timeBasis: string;
+    scheduleUtcOffset: number | null; // fuso fixo da malha em horas (ex.: -3)
     wetRunwayMmH: number;
     normalsThresholdMm: number;
-    auxRunways: string[]; // "SBSV 17/35": só fechamentos destas pistas (vazio = todas)
+    mainRunways: string[]; // "SBSV 10/28": só conta fechamento destas pistas principais (vazio = todas)
     efasHorizon: Date;
     tomorrowHorizon: Date | null;
   };
